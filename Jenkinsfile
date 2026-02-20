@@ -2,39 +2,33 @@ pipeline {
     agent any
 
     environment {
-        IMAGE = "ankitdockerhub/my-python-hostname"
+        IMAGE = "ankitkumarhub/my-python-hostname"
         TAG = "${BUILD_NUMBER}"
     }
 
     stages {
 
-        stage('Clone') {
+        stage('Clone Code') {
             steps {
                 git branch: 'main',
                 url: 'git@github.com:asingh-dev2/my-python-hostname.git'
             }
         }
 
-        stage('Build') {
+        stage('Build & Push (amd64)') {
             steps {
-                sh "docker build -t $IMAGE:$TAG ."
+                sh """
+                docker buildx create --use || true
+                docker buildx build \
+                  --platform linux/amd64 \
+                  -t $IMAGE:$TAG \
+                  -t $IMAGE:latest \
+                  --push .
+                """
             }
         }
 
-        stage('Push') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-creds',
-                    usernameVariable: 'USER',
-                    passwordVariable: 'PASS'
-                )]) {
-                    sh "docker login -u $USER -p $PASS"
-                    sh "docker push $IMAGE:$TAG"
-                }
-            }
-        }
-
-        stage('Deploy') {
+        stage('Deploy to Kubernetes') {
             steps {
                 sh """
                 kubectl set image deployment/hostname-app \

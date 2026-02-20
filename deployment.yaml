@@ -14,6 +14,7 @@ spec:
     spec:
       containers:
       - name: hostname-container
-        image: ankitdockerhub/my-python-hostname:latest
+        image: ankitkumarhub/my-python-hostname:1.0
+        imagePullPolicy: Always
         ports:
         - containerPort: 5000
