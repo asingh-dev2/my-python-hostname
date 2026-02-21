@@ -30,10 +30,13 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                sh """
-                kubectl set image deployment/hostname-app \
-                hostname-container=$IMAGE:$TAG
-                """
+                withCredentials([file(credentialsId: 'k8s', variable: 'KUBECONFIG')]) {
+                    sh """
+                    kubectl get nodes
+                    kubectl set image deployment/hostname-app \
+                    hostname-container=$IMAGE:$TAG
+                    """
+                }
             }
         }
     }
