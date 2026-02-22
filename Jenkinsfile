@@ -15,6 +15,22 @@ pipeline {
             }
         }
 
+        stage('SonarQube Scan') {
+            steps {
+                withSonarQubeEnv('sonarqube-server') {
+                    sh 'sonar-scanner'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 2, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Build & Push (amd64)') {
             steps {
                 sh """
@@ -45,7 +61,7 @@ pipeline {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
                 sh """
                 curl -X POST -H 'Content-type: application/json' \\
-                --data '{"text":"✅ Build SUCCESS: ${JOB_NAME} - #${BUILD_NUMBER}"}' \\
+                --data '{"text":" Build SUCCESS: ${JOB_NAME} - #${BUILD_NUMBER}"}' \\
                 $SLACK_URL
                 """
             }
@@ -55,10 +71,12 @@ pipeline {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
                 sh """
                 curl -X POST -H 'Content-type: application/json' \\
-                --data '{"text":"❌ Build FAILED: ${JOB_NAME} - #${BUILD_NUMBER}"}' \\
+                --data '{"text":" Build FAILED: ${JOB_NAME} - #${BUILD_NUMBER}"}' \\
                 $SLACK_URL
                 """
             }
         }
     }
 }
+
+
