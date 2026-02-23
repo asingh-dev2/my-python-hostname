@@ -69,11 +69,11 @@ pipeline {
     post {
         always {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
-                sh '''
+                sh """
                 curl -X POST -H "Content-type: application/json" \
-                --data "{\"text\":\"Build '${currentBuild.currentResult}': ${JOB_NAME} - #${BUILD_NUMBER}\"}" \
-                $SLACK_URL
-                '''
+                --data "{\\"text\\": \\"Build ${currentBuild.currentResult}: ${JOB_NAME} - #${BUILD_NUMBER}\\"}" \
+                \$SLACK_URL
+                """
             }
         }
     }
