@@ -4,6 +4,7 @@ pipeline {
     environment {
         IMAGE = "ankitkumarhub/my-python-hostname"
         TAG = "${BUILD_NUMBER}"
+        PATH = "/opt/homebrew/bin:${env.PATH}"
     }
 
     stages {
