@@ -8,19 +8,13 @@ pipeline {
 
     stages {
 
-        stage('Clone Code') {
-            steps {
-                git branch: 'main',
-                url: 'git@github.com:asingh-dev2/my-python-hostname.git'
-            }
-        }
-
         stage('SonarCloud Scan') {
             steps {
                 script {
+                    def scannerHome = tool 'sonar-scanner'
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                         sh """
-                        sonar-scanner \
+                        ${scannerHome}/bin/sonar-scanner \
                           -Dsonar.projectKey=my-python-hostname \
                           -Dsonar.organization=asingh-dev2 \
                           -Dsonar.sources=. \
