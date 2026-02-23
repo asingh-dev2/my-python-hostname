@@ -14,14 +14,14 @@ pipeline {
                 script {
                     def scannerHome = tool 'sonar-scanner'
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                        sh '''
+                        sh """
                         ${scannerHome}/bin/sonar-scanner \
                           -Dsonar.projectKey=my-python-hostname \
                           -Dsonar.organization=asingh-dev2 \
                           -Dsonar.sources=. \
                           -Dsonar.host.url=https://sonarcloud.io \
-                          -Dsonar.token=$SONAR_TOKEN
-                        '''
+                          -Dsonar.token=\$SONAR_TOKEN
+                        """
                     }
                 }
             }
@@ -75,21 +75,21 @@ pipeline {
     post {
         success {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
-                sh '''
+                sh """
                 curl -X POST -H "Content-type: application/json" \
-                --data "{\"text\":\"Build SUCCESS: $JOB_NAME - #$BUILD_NUMBER\"}" \
-                $SLACK_URL
-                '''
+                --data "{\"text\":\"Build SUCCESS: \$JOB_NAME - #\$BUILD_NUMBER\"}" \
+                \$SLACK_URL
+                """
             }
         }
 
         failure {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
-                sh '''
+                sh """
                 curl -X POST -H "Content-type: application/json" \
-                --data "{\"text\":\"Build FAILED: $JOB_NAME - #$BUILD_NUMBER\"}" \
-                $SLACK_URL
-                '''
+                --data "{\"text\":\"Build FAILED: \$JOB_NAME - #\$BUILD_NUMBER\"}" \
+                \$SLACK_URL
+                """
             }
         }
     }
