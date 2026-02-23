@@ -39,9 +39,14 @@ pipeline {
 
         stage('Security Scan (Trivy)') {
             steps {
-                sh """
-                trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 $IMAGE:$TAG
-                """
+                sh '''
+                set -e
+                /opt/homebrew/bin/trivy image \
+                --severity CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                $IMAGE:$TAG
+                '''
             }
         }
 
