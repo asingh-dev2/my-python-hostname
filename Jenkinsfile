@@ -10,15 +10,18 @@ pipeline {
 
         stage('SonarCloud Scan') {
             steps {
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    sh """
-                    sonar-scanner \
-                      -Dsonar.projectKey=my-python-hostname \
-                      -Dsonar.organization=asingh-dev2 \
-                      -Dsonar.sources=. \
-                      -Dsonar.host.url=https://sonarcloud.io \
-                      -Dsonar.token=\$SONAR_TOKEN
-                    """
+                script {
+                    def scannerHome = tool 'sonar-scanner'
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh """
+                        ${scannerHome}/bin/sonar-scanner \
+                          -Dsonar.projectKey=my-python-hostname \
+                          -Dsonar.organization=asingh-dev2 \
+                          -Dsonar.sources=. \
+                          -Dsonar.host.url=https://sonarcloud.io \
+                          -Dsonar.token=\$SONAR_TOKEN
+                        """
+                    }
                 }
             }
         }
@@ -61,12 +64,11 @@ pipeline {
     post {
         always {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
-                sh """
-                STATUS=${currentBuild.currentResult}
-                curl -X POST -H 'Content-type: application/json' \
-                --data "{\"text\":\"Build ${STATUS}: ${JOB_NAME} - #${BUILD_NUMBER}\"}" \
+                sh '''
+                curl -X POST -H "Content-type: application/json" \
+                --data "{\"text\":\"Build '${currentBuild.currentResult}': ${JOB_NAME} - #${BUILD_NUMBER}\"}" \
                 $SLACK_URL
-                """
+                '''
             }
         }
     }
