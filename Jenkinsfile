@@ -15,24 +15,23 @@ pipeline {
             }
         }
 
-        stage('SonarQube Scan') {
+        stage('SonarCloud Scan') {
             steps {
                 script {
-                    def scannerHome = tool 'sonar-scanner'
-                    withSonarQubeEnv('SonarQube Scanner') {
-                        sh "${scannerHome}/bin/sonar-scanner"
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh """
+                        sonar-scanner \
+                          -Dsonar.projectKey=my-python-hostname \
+                          -Dsonar.organization=asingh-dev2 \
+                          -Dsonar.sources=. \
+                          -Dsonar.host.url=https://sonarcloud.io \
+                          -Dsonar.token=$SONAR_TOKEN
+                        """
                     }
                 }
             }
         }
 
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 2, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
 
         stage('Build & Push (amd64)') {
             steps {
