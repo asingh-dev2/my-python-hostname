@@ -27,7 +27,7 @@ pipeline {
         }
 
 
-        stage('Build & Push (amd64)') {
+        stage('Build Image') {
             steps {
                 sh """
                 docker buildx create --use || true
@@ -35,7 +35,26 @@ pipeline {
                   --platform linux/amd64 \
                   -t $IMAGE:$TAG \
                   -t $IMAGE:latest \
-                  --push .
+                  --load .
+                """
+            }
+        }
+
+        stage('Image Scan (Trivy)') {
+            steps {
+                sh """
+                trivy image --severity CRITICAL,HIGH \
+                  --exit-code 1 \
+                  $IMAGE:$TAG
+                """
+            }
+        }
+
+        stage('Push Image') {
+            steps {
+                sh """
+                docker push $IMAGE:$TAG
+                docker push $IMAGE:latest
                 """
             }
         }
