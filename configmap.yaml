@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: hostname-config
 data:
-  env: "dev"
-  appname: "myhostname"
-  owner: "ankit"
+  ENV: "dev"
+  APPNAME: "myhostname"
+  OWNER: "ankit"
