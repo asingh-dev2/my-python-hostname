@@ -1,0 +1,7 @@
+organization=asingh-dev2
+projectKey=my-python-hostname
+serverUrl=https://sonarcloud.io
+serverVersion=8.0.0.81707
+dashboardUrl=https://sonarcloud.io/dashboard?id=my-python-hostname
+ceTaskId=AZyKDh-dTr7eOOODWQqi
+ceTaskUrl=https://sonarcloud.io/api/ce/task?id=AZyKDh-dTr7eOOODWQqi

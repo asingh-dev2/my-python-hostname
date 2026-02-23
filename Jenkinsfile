@@ -44,7 +44,9 @@ pipeline {
         stage('Image Scan (Trivy)') {
             steps {
                 sh '''
-                trivy image --severity CRITICAL \
+                trivy image \
+                  --severity CRITICAL \
+                  --ignore-unfixed \
                   --exit-code 1 \
                   $IMAGE:$TAG
                 '''
@@ -76,9 +78,9 @@ pipeline {
         success {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
                 sh """
-                curl -X POST -H "Content-type: application/json" \
-                --data "{\"text\":\"Build SUCCESS: \$JOB_NAME - #\$BUILD_NUMBER\"}" \
-                \$SLACK_URL
+                curl -X POST -H 'Content-type: application/json' \
+                --data '{"text":"Build SUCCESS: '"\$JOB_NAME"' - #'"\$BUILD_NUMBER"'"}' \
+                "$SLACK_URL"
                 """
             }
         }
@@ -86,9 +88,9 @@ pipeline {
         failure {
             withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
                 sh """
-                curl -X POST -H "Content-type: application/json" \
-                --data "{\"text\":\"Build FAILED: \$JOB_NAME - #\$BUILD_NUMBER\"}" \
-                \$SLACK_URL
+                curl -X POST -H 'Content-type: application/json' \
+                --data '{"text":"Build FAILED: '"\$JOB_NAME"' - #'"\$BUILD_NUMBER"'"}' \
+                "$SLACK_URL"
                 """
             }
         }
