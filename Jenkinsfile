@@ -1,31 +1,73 @@
-        stage('Deploy to Kubernetes') {
+pipeline {
+    agent any
+
+    environment {
+        IMAGE = "ankitkumarhub/my-python-hostname"
+        TAG   = "${BUILD_NUMBER}"
+    }
+
+    stages {
+
+        stage('SonarCloud Scan') {
             steps {
-                withCredentials([file(credentialsId: 'k8s', variable: 'KUBECONFIG')]) {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                     sh """
-                    set -euo pipefail
-
-                    NAMESPACE=default
-
-                    echo "Checking cluster connectivity..."
-                    kubectl get nodes
-
-                    echo "Ensuring namespace exists..."
-                    kubectl get namespace $NAMESPACE >/dev/null 2>&1 || kubectl create namespace $NAMESPACE
-
-                    echo "Updating deployment image..."
-                    kubectl -n $NAMESPACE set image deployment/hostname-app \
-                    hostname-container=$IMAGE:$TAG
-
-                    echo "Applying Kubernetes manifests..."
-                    kubectl -n $NAMESPACE apply -f configmap.yaml
-                    kubectl -n $NAMESPACE apply -f service.yaml
-                    kubectl -n $NAMESPACE apply -f ingress.yaml
-
-                    echo "Waiting for rollout to complete..."
-                    kubectl -n $NAMESPACE rollout status deployment/hostname-app --timeout=180s
-
-                    echo "Deployment completed successfully."
+                    sonar-scanner \
+                      -Dsonar.projectKey=my-python-hostname \
+                      -Dsonar.organization=asingh-dev2 \
+                      -Dsonar.sources=. \
+                      -Dsonar.host.url=https://sonarcloud.io \
+                      -Dsonar.token=\$SONAR_TOKEN
                     """
                 }
             }
         }
+
+        stage('Build & Push Docker Image') {
+            steps {
+                sh """
+                set -e
+                docker build -t $IMAGE:$TAG -t $IMAGE:latest .
+                docker push $IMAGE:$TAG
+                docker push $IMAGE:latest
+                """
+            }
+        }
+
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh """
+                trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 $IMAGE:$TAG
+                """
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withCredentials([file(credentialsId: 'k8s', variable: 'KUBECONFIG')]) {
+                    sh """
+                    set -e
+                    kubectl apply -f configmap.yaml
+                    kubectl apply -f service.yaml
+                    kubectl apply -f ingress.yaml
+                    kubectl set image deployment/hostname-app hostname-container=$IMAGE:$TAG
+                    kubectl rollout status deployment/hostname-app --timeout=120s
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            withCredentials([string(credentialsId: 'slack-webhook', variable: 'SLACK_URL')]) {
+                sh """
+                STATUS=${currentBuild.currentResult}
+                curl -X POST -H 'Content-type: application/json' \
+                --data "{\"text\":\"Build ${STATUS}: ${JOB_NAME} - #${BUILD_NUMBER}\"}" \
+                $SLACK_URL
+                """
+            }
+        }
+    }
+}
