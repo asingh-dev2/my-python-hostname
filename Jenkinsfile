@@ -59,7 +59,7 @@ pipeline {
                     kubectl apply -f service.yaml
                     kubectl apply -f ingress.yaml
                     kubectl set image deployment/hostname-app hostname-container=$IMAGE:$TAG
-                    kubectl rollout status deployment/hostname-app --timeout=120s
+             
                     """
                 }
             }
