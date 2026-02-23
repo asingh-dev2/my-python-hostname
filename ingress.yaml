@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hostname-ingress
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: app.aws-104.in 
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: hostname-service   # MUST match kubectl get svc
+            port:
+              number: 80
