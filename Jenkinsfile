@@ -26,7 +26,7 @@ pipeline {
             }
         }
 
-        // ✅ FIXED: Build for linux/amd64
+        
         stage('Build & Push Docker Image') {
             steps {
                 sh '''
