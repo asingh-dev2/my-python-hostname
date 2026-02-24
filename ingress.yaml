@@ -5,13 +5,13 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: app.aws-104.in 
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: hostname-service   
-            port:
-              number: 80
+    - host: app.aws-104.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hostname-service
+                port:
+                  number: 80
