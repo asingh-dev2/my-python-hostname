@@ -12,6 +12,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: hostname-service   # MUST match kubectl get svc
+            name: hostname-service   
             port:
               number: 80

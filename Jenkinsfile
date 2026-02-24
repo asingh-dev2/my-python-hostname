@@ -26,7 +26,6 @@ pipeline {
             }
         }
 
-        
         stage('Build & Push Docker Image') {
             steps {
                 sh '''
@@ -35,7 +34,6 @@ pipeline {
                 docker buildx build \
                   --platform linux/amd64 \
                   -t $IMAGE:$TAG \
-                  -t $IMAGE:latest \
                   --push .
                 '''
             }
@@ -59,9 +57,6 @@ pipeline {
                 withCredentials([file(credentialsId: 'k8s', variable: 'KUBECONFIG')]) {
                     sh '''
                     set -e
-                    kubectl apply -f configmap.yaml
-                    kubectl apply -f service.yaml
-                    kubectl apply -f ingress.yaml
                     kubectl set image deployment/hostname-app hostname-container=$IMAGE:$TAG
                     kubectl rollout status deployment/hostname-app --timeout=120s
                     '''
